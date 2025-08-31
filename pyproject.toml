@@ -19,6 +19,7 @@ pytest-asyncio = "1.1.0"
 anyio = "4.10.0"
 httpx = "0.28.1"
 mypy = "1.17.1"
+pytest-timeout = "*"
 
 
 
