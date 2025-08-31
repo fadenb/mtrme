@@ -130,7 +130,7 @@ Endpoints:
 - GET /
   - Starts job and returns HTML that includes job_id
 - GET /events/{job_id}
-  - SSE JSON ticks: {percent, eta_seconds, status}
+  - SSE JSON ticks: {percent, eta_seconds, status}. The stream concludes with a final `event: end` message containing the final status.
 - GET /result/{job_id}
   - Returns final report text
 - POST /cancel/{job_id}
