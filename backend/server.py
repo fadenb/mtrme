@@ -6,6 +6,8 @@ from fastapi import FastAPI, Request
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
 from starlette.responses import HTMLResponse, StreamingResponse
+from contextlib import asynccontextmanager
+from typing import AsyncGenerator
 
 
 # Configure logging
@@ -16,6 +18,27 @@ logger = logging.getLogger(__name__)
 from backend.sse import event_generator
 from backend.jobs import job_manager, JobStatus
 from backend.ip_utils import get_client_ip
+
+@asynccontextmanager
+async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
+    # Startup
+    logger.info("Application startup.")
+    yield
+    # Shutdown
+    logger.info("Application shutdown. Terminating any running mtr processes...")
+    for job_id, job in job_manager._jobs.items():
+        if job.process and job.process.returncode is None:
+            logger.info(f"Terminating mtr process for job {job_id} (PID: {job.process.pid})...")
+            job.process.terminate()
+            try:
+                await asyncio.wait_for(job.process.wait(), timeout=5)
+                logger.info(f"MTR process for job {job_id} terminated.")
+            except asyncio.TimeoutError:
+                logger.warning(f"MTR process for job {job_id} did not terminate gracefully. Killing...")
+                job.process.kill()
+                await job.process.wait()
+                logger.info(f"MTR process for job {job_id} killed.")
+            job_manager.update_job_status(job_id, JobStatus.CANCELLED, error_message="Application shutting down.")
 
 async def run_mtr(job_id: str, target_ip: str) -> None:
     job = job_manager.get_job(job_id)
@@ -58,7 +81,7 @@ async def run_mtr(job_id: str, target_ip: str) -> None:
         logger.error(f"An unexpected error occurred during mtr run for {target_ip}: {e}")
 
 def create_app() -> FastAPI:
-    app = FastAPI()
+    app = FastAPI(lifespan=lifespan)
 
     app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
     current_dir = os.path.dirname(os.path.abspath(__file__))
