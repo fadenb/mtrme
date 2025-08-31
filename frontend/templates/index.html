@@ -7,18 +7,20 @@
     <!-- MTRME placeholder for tests -->
     <div style="display:none;">MTRME</div>
     <h1>MTR Report</h1>
-    <div id="content">
+    <div id="content" data-job-id="{{ job_id }}">
         {% if error_message %}
             <p style="color: red;">Error: {{ error_message }}</p>
         {% elif target_ip %}
             <p>Target IP: {{ target_ip }} (Note: IP determined from request headers. Trust depends on proxy configuration.)</p>
-            <p>Job ID: {{ job_id }}</p>
-            <p>Progress: <span id="progress_percent">0%</span> - ETA: <span id="progress_eta">Calculating...</span></p>
-            <button id="cancel_button">Cancel</button>
+            <div id="progress-container">
+                <p>Progress: <span id="progress_percent">0%</span> - ETA: <span id="progress_eta">Calculating...</span></p>
+                <button id="cancel_button">Cancel</button>
+            </div>
         {% else %}
             <p>Loading...</p>
         {% endif %}
         <!-- Content will be loaded here -->
     </div>
+    <script src="/static/app.js"></script>
 </body>
 </html>

@@ -14,7 +14,7 @@ def test_read_root_success(caplog):
             assert response.status_code == 200
             assert "MTRME" in response.text
             assert "Target IP: 127.0.0.1" in response.text
-            assert "Job ID:" in response.text
+            assert "data-job-id=" in response.text
             assert "Progress:" in response.text
             assert "Cancel</button>" in response.text
             assert "MTR run initiated for 127.0.0.1 with job ID" in caplog.text
@@ -40,15 +40,15 @@ def test_get_result_success():
     with patch('backend.server.job_manager', job_manager):
         response = client.get(f"/result/{test_job_id}")
         assert response.status_code == 200
-        assert response.json() == test_result
+        assert response.text == test_result
 
 def test_get_result_job_not_found():
     client = TestClient(create_app())
     job_manager = JobManager()
     with patch('backend.server.job_manager', job_manager):
         response = client.get("/result/non_existent_job")
-        assert response.status_code == 200
-        assert response.json() == "Job not found or result not available."
+        assert response.status_code == 404
+        assert response.text == "Job not found or result not available."
 
 def test_get_result_no_result_yet():
     client = TestClient(create_app())
@@ -59,5 +59,5 @@ def test_get_result_no_result_yet():
 
     with patch('backend.server.job_manager', job_manager):
         response = client.get(f"/result/{test_job_id}")
-        assert response.status_code == 200
-        assert response.json() == "Job not found or result not available."
+        assert response.status_code == 404
+        assert response.text == "Job not found or result not available."

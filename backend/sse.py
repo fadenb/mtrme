@@ -31,6 +31,12 @@ async def event_generator(job_id: str, job_manager: JobManager) -> AsyncGenerato
             last_eta = job.eta_seconds
 
         if job.status in [JobStatus.COMPLETED, JobStatus.CANCELLED, JobStatus.ERROR]:
+            progress_update = ProgressUpdate(
+                percent=round(job.progress, 2),
+                eta_seconds=round(job.eta_seconds),
+                status=job.status.value
+            )
+            yield f"event: end\ndata: {json.dumps(progress_update.model_dump())}\n\n"
             logger.info(f"SSE for job {job_id} finished with status {job.status.value}")
             break
 

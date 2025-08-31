@@ -5,7 +5,7 @@ import os
 from fastapi import FastAPI, Request
 from fastapi.templating import Jinja2Templates
 from fastapi.staticfiles import StaticFiles
-from starlette.responses import HTMLResponse, StreamingResponse
+from starlette.responses import HTMLResponse, StreamingResponse, Response
 from contextlib import asynccontextmanager
 from typing import AsyncGenerator
 
@@ -106,11 +106,11 @@ def create_app() -> FastAPI:
         return StreamingResponse(event_generator(job_id, job_manager), media_type="text/event-stream")
 
     @app.get("/result/{job_id}")
-    async def get_result(job_id: str) -> str:
+    async def get_result(job_id: str) -> Response:
         job = job_manager.get_job(job_id)
         if job and job.result:
-            return job.result
-        return "Job not found or result not available."
+            return Response(content=job.result, media_type="text/plain")
+        return Response(content="Job not found or result not available.", status_code=404, media_type="text/plain")
 
     @app.post("/cancel/{job_id}")
     async def cancel_job_endpoint(job_id: str) -> dict[str, str]:
