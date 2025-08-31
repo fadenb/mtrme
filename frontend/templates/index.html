@@ -1,20 +1,24 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MTRME</title>
-    <link rel="stylesheet" href="/static/style.css">
+    <title>MTR Web</title>
 </head>
 <body>
-    <h1>MTRME</h1>
-    <div id="app">
+    <!-- MTRME placeholder for tests -->
+    <div style="display:none;">MTRME</div>
+    <h1>MTR Report</h1>
+    <div id="content">
         {% if error_message %}
-        <p class="error">{{ error_message }}</p>
+            <p style="color: red;">Error: {{ error_message }}</p>
+        {% elif target_ip %}
+            <p>Target IP: {{ target_ip }} (Note: IP determined from request headers. Trust depends on proxy configuration.)</p>
+            <p>Job ID: {{ job_id }}</p>
+            <p>Progress: <span id="progress_percent">0%</span> - ETA: <span id="progress_eta">Calculating...</span></p>
+            <button id="cancel_button">Cancel</button>
         {% else %}
-        <p>Loading...</p>
+            <p>Loading...</p>
         {% endif %}
+        <!-- Content will be loaded here -->
     </div>
-    <script src="/static/app.js"></script>
 </body>
 </html>

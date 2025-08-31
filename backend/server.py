@@ -61,7 +61,9 @@ def create_app() -> FastAPI:
     app = FastAPI()
 
     app.mount("/static", StaticFiles(directory="frontend/static"), name="static")
-    templates = Jinja2Templates(directory="frontend/templates")
+    current_dir = os.path.dirname(os.path.abspath(__file__))
+    templates_dir = os.path.join(current_dir, "..", "frontend", "templates")
+    templates = Jinja2Templates(directory=templates_dir)
 
     @app.get("/", response_class=HTMLResponse)
     async def read_root(request: Request) -> HTMLResponse:
@@ -86,5 +88,13 @@ def create_app() -> FastAPI:
         if job and job.result:
             return job.result
         return "Job not found or result not available."
+
+    @app.post("/cancel/{job_id}")
+    async def cancel_job_endpoint(job_id: str) -> dict[str, str]:
+        job = job_manager.get_job(job_id)
+        if job:
+            job_manager.cancel_job(job_id)
+            return {"status": "success", "message": f"Job {job_id} cancelled."}
+        return {"status": "error", "message": f"Job {job_id} not found."}
 
     return app

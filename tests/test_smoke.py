@@ -11,7 +11,10 @@ def test_read_root_success():
             response = client.get("/")
         assert response.status_code == 200
         assert "MTRME" in response.text
-        assert "Loading..." in response.text # Initial state of the app div
+        assert "Target IP: 127.0.0.1" in response.text
+        assert "Job ID:" in response.text
+        assert "Progress:" in response.text
+        assert "Cancel</button>" in response.text
 
 def test_read_root_no_ip():
     client = TestClient(create_app())
