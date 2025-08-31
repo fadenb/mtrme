@@ -9,7 +9,11 @@
 <body>
     <h1>MTRME</h1>
     <div id="app">
+        {% if error_message %}
+        <p class="error">{{ error_message }}</p>
+        {% else %}
         <p>Loading...</p>
+        {% endif %}
     </div>
     <script src="/static/app.js"></script>
 </body>
